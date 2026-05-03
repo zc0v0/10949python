@@ -14,9 +14,11 @@ from .commands.orders import (
     FortifyOrder, OrderParser, OrderResult
 )
 
+from .ai.ai_player import AIPlayer, SimpleAI, AggressiveAI, DefensiveAI, AIController
+
 from .gui.interface import GameGUI, run_gui
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
     'MapTile', 'MapTerrain', 'RiverSegment', 'SupplyDepot', 'JiangzhouMapData',
     'ChessPiece', 'ForceType', 'Faction', 'NavalForce', 'Fortress', 'SupplyDepotPiece',
@@ -26,5 +28,6 @@ __all__ = [
     'CombatSystem', 'GameEngine', 'MoveResult', 'SupplyStatus',
     'Order', 'OrderType', 'MoveOrder', 'AttackOrder', 'BreachOrder',
     'FortifyOrder', 'OrderParser', 'OrderResult',
+    'AIPlayer', 'SimpleAI', 'AggressiveAI', 'DefensiveAI', 'AIController',
     'GameGUI', 'run_gui'
 ]

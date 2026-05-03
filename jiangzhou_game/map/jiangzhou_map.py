@@ -60,26 +60,26 @@ def create_jiangzhou_map() -> JiangzhouMap:
     return JiangzhouMap()
 
 
-def generate_initial_positions() -> Dict[str, Tuple]:
+def generate_initial_positions() -> Dict[str, Dict]:
     positions = {}
     
-    positions['liu_naval_1'] = {'type': 'naval', 'pos': (8, 7), 'faction': Faction.LIU, 'name': '刘军舟师1'}
-    positions['liu_naval_2'] = {'type': 'naval', 'pos': (10, 7), 'faction': Faction.LIU, 'name': '刘军舟师2'}
+    positions['liu_naval_1'] = {'type': 'naval', 'pos': (7, 7), 'faction': Faction.LIU, 'name': '刘军舟师1'}
+    positions['liu_naval_2'] = {'type': 'naval', 'pos': (9, 7), 'faction': Faction.LIU, 'name': '刘军舟师2'}
     positions['liu_fortress'] = {'type': 'fortress', 'pos': (12, 6), 'faction': Faction.LIU, 'name': '江州坞堡'}
-    positions['liu_supply'] = {'type': 'supply', 'pos': (10, 7), 'faction': Faction.LIU, 'name': '江州粮秣'}
+    positions['liu_supply'] = {'type': 'supply', 'pos': (10, 4), 'faction': Faction.LIU, 'name': '江州粮秣'}
     
-    positions['cao_naval_1'] = {'type': 'naval', 'pos': (3, 7), 'faction': Faction.CAO, 'name': '曹军舟师1'}
-    positions['cao_naval_2'] = {'type': 'naval', 'pos': (5, 7), 'faction': Faction.CAO, 'name': '曹军舟师2'}
+    positions['cao_naval_1'] = {'type': 'naval', 'pos': (2, 7), 'faction': Faction.CAO, 'name': '曹军舟师1'}
+    positions['cao_naval_2'] = {'type': 'naval', 'pos': (4, 7), 'faction': Faction.CAO, 'name': '曹军舟师2'}
     positions['cao_fortress'] = {'type': 'fortress', 'pos': (0, 7), 'faction': Faction.CAO, 'name': '白帝坞堡'}
     positions['cao_supply'] = {'type': 'supply', 'pos': (5, 7), 'faction': Faction.CAO, 'name': '忠州粮秣'}
     
-    positions['sun_naval_1'] = {'type': 'naval', 'pos': (18, 7), 'faction': Faction.SUN, 'name': '孙军舟师1'}
-    positions['sun_naval_2'] = {'type': 'naval', 'pos': (21, 7), 'faction': Faction.SUN, 'name': '孙军舟师2'}
+    positions['sun_naval_1'] = {'type': 'naval', 'pos': (19, 7), 'faction': Faction.SUN, 'name': '孙军舟师1'}
+    positions['sun_naval_2'] = {'type': 'naval', 'pos': (20, 7), 'faction': Faction.SUN, 'name': '孙军舟师2'}
     positions['sun_fortress'] = {'type': 'fortress', 'pos': (18, 7), 'faction': Faction.SUN, 'name': '涪陵坞堡'}
     positions['sun_supply'] = {'type': 'supply', 'pos': (16, 7), 'faction': Faction.SUN, 'name': '长寿粮秣'}
     
     positions['zhang_fortress'] = {'type': 'fortress', 'pos': (8, 10), 'faction': Faction.ZHANG, 'name': '合川坞堡'}
-    positions['zhang_naval'] = {'type': 'naval', 'pos': (12, 10), 'faction': Faction.ZHANG, 'name': '张军舟师'}
+    positions['zhang_naval'] = {'type': 'naval', 'pos': (12, 9), 'faction': Faction.ZHANG, 'name': '张军舟师'}
     positions['zhang_supply'] = {'type': 'supply', 'pos': (12, 11), 'faction': Faction.ZHANG, 'name': '渠州粮秣'}
     
     return positions
@@ -91,7 +91,6 @@ def initialize_game_state() -> GameState:
     map_data = JiangzhouMapData()
     positions = generate_initial_positions()
     
-    piece_counter = 1
     for pid, data in positions.items():
         if data['type'] == 'naval':
             piece = NavalForce(
@@ -121,11 +120,10 @@ def initialize_game_state() -> GameState:
             continue
         
         game_state.pieces[pid] = piece
-        piece_counter += 1
     
     factions = [Faction.LIU, Faction.CAO, Faction.SUN, Faction.ZHANG]
     supply_bases_map = {
-        Faction.LIU: [(10, 7)],
+        Faction.LIU: [(10, 4)],
         Faction.CAO: [(5, 7)],
         Faction.SUN: [(16, 7)],
         Faction.ZHANG: [(12, 11)],
