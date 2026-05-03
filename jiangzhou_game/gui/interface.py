@@ -632,69 +632,70 @@ class GameGUI:
             self._on_turn_end()
     
     def _end_turn(self):
-        victory, message = self.game_engine.end_turn()
-        
         self._log_message("")
-        self._log_message(f"--- 回合结束 ---")
-        self._log_message(message)
+        self._log_message(f"--- 玩家回合结束 ---")
         
         self._update_map_display()
         self._update_game_info()
         self._clear_selection()
         
-        if victory:
-            messagebox.showinfo("胜利", message)
-        else:
-            self._on_turn_end()
+        self._run_all_ai_turns()
     
-    def _run_ai_turns(self):
+    def _run_all_ai_turns(self):
         self.is_running_ai = True
         self.end_turn_btn.config(state=tk.DISABLED)
         self.execute_btn.config(state=tk.DISABLED)
         
-        all_factions = [Faction.LIU, Faction.CAO, Faction.SUN, Faction.ZHANG]
-        current_idx = all_factions.index(self.game_state.current_faction)
+        ai_factions = [Faction.CAO, Faction.SUN, Faction.ZHANG]
         
-        for i in range(1, 4):
-            next_idx = (current_idx + i) % 4
-            faction = all_factions[next_idx]
+        for faction in ai_factions:
+            if not self.game_state.is_faction_active(faction):
+                self._log_message(f"{self.FACTION_NAMES.get(faction, faction.value)}已覆灭，跳过")
+                continue
             
-            if self.ai_controller.is_ai_faction(faction):
-                if self.game_state.is_faction_active(faction):
-                    self.game_state.current_faction = faction
-                    self._update_game_info()
-                    
-                    self.root.update()
-                    self.root.after(300)
-                    
-                    reports = self.ai_controller.run_ai_turn(faction)
-                    
-                    for report in reports:
-                        self._log_message(report)
-                    
-                    self._update_map_display()
-                    self._update_game_info()
-                    self.root.update()
-                    self.root.after(500)
-                    
-                    victory = self.game_state.check_victory()
-                    if victory:
-                        messagebox.showinfo("胜利", f"{victory.value}军获得胜利！")
-                        self.is_running_ai = False
-                        self.end_turn_btn.config(state=tk.NORMAL)
-                        self.execute_btn.config(state=tk.NORMAL)
-                        return
-                else:
-                    continue
-            else:
-                break
+            self._log_message("")
+            self._log_message(f"--- {self.FACTION_NAMES.get(faction, faction.value)}行动 ---")
+            
+            self.game_state.current_faction = faction
+            self._update_game_info()
+            
+            self.root.update()
+            self.root.after(300)
+            
+            reports = self.ai_controller.run_ai_turn(faction)
+            
+            for report in reports:
+                self._log_message(report)
+            
+            self._update_map_display()
+            self._update_game_info()
+            self.root.update()
+            self.root.after(500)
+            
+            victory = self.game_state.check_victory()
+            if victory:
+                messagebox.showinfo("胜利", f"{victory.value}军获得胜利！")
+                self.is_running_ai = False
+                self.end_turn_btn.config(state=tk.NORMAL)
+                self.execute_btn.config(state=tk.NORMAL)
+                return
         
-        self.game_state.advance_turn()
+        self._start_new_turn()
+    
+    def _start_new_turn(self):
+        self.game_state.turn += 1
+        self.game_state.phase = TurnPhase.SUPPLY
+        self.game_state.current_faction = Faction.LIU
+        self.game_state.update_season()
+        
+        for piece in self.game_state.pieces.values():
+            piece.has_moved = False
+        
         self.game_engine.start_new_turn()
         
         self._log_message("")
-        self._log_message(f"=== 第{self.game_state.turn}回合 ===")
-        self._log_message(f"当前势力: {self.FACTION_NAMES.get(self.game_state.current_faction, '未知')}")
+        self._log_message(f"========== 第{self.game_state.turn}回合 ==========")
+        self._log_message(f"当前势力: {self.FACTION_NAMES.get(Faction.LIU, '刘军')} (玩家)")
         self._log_message(f"季节: {self.game_state.season}")
         
         flood_reports = self.game_engine.process_flood_phase()
@@ -709,7 +710,7 @@ class GameGUI:
         self.execute_btn.config(state=tk.NORMAL)
     
     def _on_turn_end(self):
-        self._run_ai_turns()
+        self._end_turn()
     
     def _prev_command(self, event):
         if self.command_history:
